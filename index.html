@@ -336,6 +336,47 @@
     width: 100%;
   }
 
+  /* FLAG */
+  .flag-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    opacity: 0.25;
+    transition: opacity 0.2s, transform 0.15s;
+    line-height: 1;
+    padding: 2px;
+  }
+  .flag-btn:hover { opacity: 0.7; }
+  .flag-btn.flagged { opacity: 1; transform: scale(1.15); }
+
+  .flagged-card .flip-card-front {
+    border-color: #e07b2a;
+    box-shadow: 0 0 0 2px rgba(224,123,42,0.25);
+  }
+
+  .btn-flag {
+    background: #2e3145;
+    color: #e07b2a;
+    position: relative;
+  }
+  .btn-flag.active { background: #e07b2a; color: #fff; }
+  .btn-flag:hover { background: #3d3220; }
+  .flag-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    font-size: 0.7rem;
+    padding: 1px 6px;
+    margin-left: 5px;
+    min-width: 20px;
+  }
+
   /* HIDDEN */
   .hidden { display: none !important; }
 
@@ -394,6 +435,7 @@
     <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
   </div>
 
+  <button class="btn btn-flag" id="flagFilterBtn" onclick="toggleFlagFilter()">🚩 Flagged <span class="flag-count" id="flagCount">0</span></button>
   <button class="btn btn-ghost" onclick="shuffleCards()">🔀 Shuffle</button>
   <button class="btn btn-ghost" onclick="resetDeck()">↺ Restart</button>
 </div>
@@ -404,9 +446,10 @@
     <div class="flip-card-inner" id="flipCardInner">
       <div class="flip-card-front" id="cardFront">
         <span class="card-category-tag" id="cardCategoryTag"></span>
+        <button class="flag-btn" id="flagBtn" onclick="event.stopPropagation(); toggleFlag()" title="Flag for review (↑)">🚩</button>
         <div class="card-label">Question</div>
         <div class="card-question" id="cardQuestion"></div>
-        <span class="card-hint">Click to reveal answer</span>
+        <span class="card-hint">↓ flip &nbsp;·&nbsp; ↑ flag &nbsp;·&nbsp; ← → navigate</span>
       </div>
       <div class="flip-card-back" id="cardBack">
         <div class="card-label">Answer</div>
@@ -541,18 +584,66 @@ let deck = [...ALL_CARDS];
 let currentIndex = 0;
 let mode = 'flip';
 let isFlipped = false;
+let flaggedIds = new Set(); // stores card question strings as unique IDs
+let flagFilterActive = false;
 
 // MC state
 let mcCorrect = 0;
 let mcAnswered = 0;
 let mcAnsweredThisCard = false;
 
-function filterCategory() {
-  const val = document.getElementById('categorySelect').value;
-  deck = val === 'all' ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.cat === val);
+function cardId(card) { return card.q; }
+
+function toggleFlag() {
+  const card = deck[currentIndex];
+  if (!card) return;
+  const id = cardId(card);
+  if (flaggedIds.has(id)) {
+    flaggedIds.delete(id);
+  } else {
+    flaggedIds.add(id);
+  }
+  updateFlagUI();
+}
+
+function updateFlagUI() {
+  const card = deck[currentIndex];
+  const isFlagged = card && flaggedIds.has(cardId(card));
+  const btn = document.getElementById('flagBtn');
+  const wrap = document.getElementById('flipCard');
+  if (btn) btn.classList.toggle('flagged', isFlagged);
+  if (wrap) wrap.classList.toggle('flagged-card', isFlagged);
+  document.getElementById('flagCount').textContent = flaggedIds.size;
+  // update flagged filter button state
+  document.getElementById('flagFilterBtn').classList.toggle('active', flagFilterActive);
+}
+
+function toggleFlagFilter() {
+  flagFilterActive = !flagFilterActive;
+  document.getElementById('flagFilterBtn').classList.toggle('active', flagFilterActive);
+  // disable category select when in flag mode
+  document.getElementById('categorySelect').disabled = flagFilterActive;
+  rebuildDeck();
+}
+
+function rebuildDeck() {
+  if (flagFilterActive) {
+    deck = ALL_CARDS.filter(c => flaggedIds.has(cardId(c)));
+    if (deck.length === 0) {
+      deck = [{ cat: '', q: 'No flagged cards yet! Press ↑ on any card to flag it.', a: '' }];
+    }
+  } else {
+    const val = document.getElementById('categorySelect').value;
+    deck = val === 'all' ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.cat === val);
+  }
   currentIndex = 0;
   if (mode === 'flip') renderFlipCard();
   else renderMCCard();
+}
+
+function filterCategory() {
+  if (flagFilterActive) return; // ignore category changes while flag filter is on
+  rebuildDeck();
 }
 
 function shuffleCards() {
@@ -566,6 +657,9 @@ function shuffleCards() {
 }
 
 function resetDeck() {
+  flagFilterActive = false;
+  document.getElementById('flagFilterBtn').classList.remove('active');
+  document.getElementById('categorySelect').disabled = false;
   filterCategory();
   mcCorrect = 0;
   mcAnswered = 0;
@@ -596,6 +690,7 @@ function renderFlipCard() {
   document.getElementById('prevBtn').disabled = currentIndex === 0;
   document.getElementById('nextBtn').disabled = currentIndex === deck.length - 1;
   updateProgress(currentIndex + 1, deck.length);
+  updateFlagUI();
 }
 
 function flipCard() {
@@ -690,9 +785,10 @@ function updateProgress(current, total) {
 // Keyboard nav
 document.addEventListener('keydown', e => {
   if (mode === 'flip') {
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
-    if (e.key === 'ArrowRight') navigate(1);
-    if (e.key === 'ArrowLeft') navigate(-1);
+    if (e.key === 'ArrowDown') { e.preventDefault(); flipCard(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); toggleFlag(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); navigate(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); }
   }
 });
 
