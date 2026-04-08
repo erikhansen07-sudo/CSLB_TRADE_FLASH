@@ -474,12 +474,13 @@
 <div class="mc-area hidden" id="mcArea">
   <div class="mc-card" id="mcCard">
     <span class="card-category-tag" id="mcCategoryTag"></span>
+    <button class="flag-btn" id="mcFlagBtn" onclick="toggleFlag()" title="Flag for review (↑)" style="position:absolute;top:14px;right:14px;">🚩</button>
     <div class="mc-question" id="mcQuestion"></div>
     <div class="mc-options" id="mcOptions"></div>
     <div class="mc-feedback" id="mcFeedback"></div>
     <button class="btn btn-primary mc-next-btn hidden" id="mcNextBtn" onclick="mcNext()">Next →</button>
   </div>
-  <div style="font-size:0.8rem;color:#4a4f6a;margin-top:4px;">Score: <span id="mcScore">0</span> correct / <span id="mcTotal">0</span> answered</div>
+  <div style="font-size:0.8rem;color:#4a4f6a;margin-top:4px;">Score: <span id="mcScore">0</span> correct / <span id="mcTotal">0</span> answered &nbsp;·&nbsp; ↑ to flag</div>
 </div>
 
 <script>
@@ -706,12 +707,15 @@ function toggleFlag() {
 function updateFlagUI() {
   const card = deck[currentIndex];
   const isFlagged = card && flaggedIds.has(cardId(card));
+  // flip card flag
   const btn = document.getElementById('flagBtn');
   const wrap = document.getElementById('flipCard');
   if (btn) btn.classList.toggle('flagged', isFlagged);
   if (wrap) wrap.classList.toggle('flagged-card', isFlagged);
+  // MC card flag
+  const mcBtn = document.getElementById('mcFlagBtn');
+  if (mcBtn) mcBtn.classList.toggle('flagged', isFlagged);
   document.getElementById('flagCount').textContent = flaggedIds.size;
-  // update flagged filter button state
   document.getElementById('flagFilterBtn').classList.toggle('active', flagFilterActive);
 }
 
@@ -813,6 +817,16 @@ function getWrongAnswers(card) {
   return [...pool].sort(() => Math.random() - 0.5).slice(0, 3).map(c => c.a);
 }
 
+// Strip trailing parenthetical hints and dash-explanations so MC options
+// are uniform length and don't give away the answer by having extra text.
+function shortAnswer(text) {
+  if (!text) return text;
+  return text
+    .replace(/\s*\([^)]*\)\s*$/, '')   // strip trailing (...)
+    .replace(/\s*—[^—]*$/, '')          // strip trailing — explanation (single dash section)
+    .trim();
+}
+
 function renderMCCard() {
   mcAnsweredThisCard = false;
   const card = deck[currentIndex];
@@ -824,17 +838,19 @@ function renderMCCard() {
   document.getElementById('mcFeedback').className = 'mc-feedback';
   document.getElementById('mcNextBtn').classList.add('hidden');
   updateProgress(currentIndex + 1, deck.length);
+  updateFlagUI();
 
-  // Build options
-  const wrongs = getWrongAnswers(card);
-  const options = [card.a, ...wrongs].sort(() => Math.random() - 0.5);
+  // Build options — use shortAnswer() so all choices are same length/style
+  const correctShort = shortAnswer(card.a);
+  const wrongs = getWrongAnswers(card).map(shortAnswer);
+  const options = [correctShort, ...wrongs].sort(() => Math.random() - 0.5);
   const container = document.getElementById('mcOptions');
   container.innerHTML = '';
   options.forEach(opt => {
     const btn = document.createElement('button');
     btn.className = 'mc-option';
     btn.textContent = opt;
-    btn.onclick = () => selectMCOption(btn, opt, card.a);
+    btn.onclick = () => selectMCOption(btn, opt, correctShort);
     container.appendChild(btn);
   });
 }
@@ -890,6 +906,9 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowUp') { e.preventDefault(); toggleFlag(); }
     if (e.key === 'ArrowRight') { e.preventDefault(); navigate(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); }
+  }
+  if (mode === 'mc') {
+    if (e.key === 'ArrowUp') { e.preventDefault(); toggleFlag(); }
   }
 });
 
