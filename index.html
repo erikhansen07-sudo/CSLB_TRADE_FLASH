@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSLB Trade Exam Flashcards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f1117;
+    color: #e8eaf0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: #1a1d27;
+    border-bottom: 1px solid #2e3145;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+
+  header h1 span { color: #5b8df5; }
+
+  .mode-toggle {
+    display: flex;
+    background: #0f1117;
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .mode-btn {
+    padding: 7px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    background: transparent;
+    color: #8891a8;
+  }
+
+  .mode-btn.active {
+    background: #5b8df5;
+    color: #fff;
+  }
+
+  .controls {
+    background: #1a1d27;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #2e3145;
+  }
+
+  .category-select {
+    background: #0f1117;
+    border: 1px solid #2e3145;
+    color: #e8eaf0;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    flex: 1;
+    min-width: 180px;
+    max-width: 300px;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    min-width: 120px;
+    max-width: 240px;
+  }
+
+  .progress-label {
+    font-size: 0.75rem;
+    color: #8891a8;
+    margin-bottom: 4px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: #2e3145;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #5b8df5;
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+
+  .btn {
+    padding: 7px 16px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+
+  .btn-ghost {
+    background: #2e3145;
+    color: #c5c9d6;
+  }
+
+  .btn-ghost:hover { background: #383d57; }
+
+  .btn-primary {
+    background: #5b8df5;
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #4a7ae0; }
+
+  /* FLIP CARD */
+  .card-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 24px;
+  }
+
+  .card-counter {
+    font-size: 0.85rem;
+    color: #8891a8;
+    font-weight: 600;
+  }
+
+  .flip-card-wrap {
+    width: 100%;
+    max-width: 640px;
+    height: 300px;
+    perspective: 1200px;
+    cursor: pointer;
+  }
+
+  .flip-card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .flip-card-wrap.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card-front,
+  .flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .flip-card-front {
+    background: #1a1d27;
+    border: 1px solid #2e3145;
+  }
+
+  .flip-card-back {
+    background: #1b2540;
+    border: 1px solid #5b8df5;
+    transform: rotateY(180deg);
+  }
+
+  .card-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+
+  .card-question {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #fff;
+  }
+
+  .card-answer {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #93b4ff;
+  }
+
+  .card-hint {
+    position: absolute;
+    bottom: 16px;
+    font-size: 0.72rem;
+    color: #4a4f6a;
+    font-weight: 500;
+  }
+
+  .card-category-tag {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    background: #2e3145;
+    border-radius: 4px;
+    color: #8891a8;
+  }
+
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #2e3145;
+    background: #1a1d27;
+    color: #c5c9d6;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover { background: #2e3145; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* MULTIPLE CHOICE */
+  .mc-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 24px;
+    gap: 20px;
+  }
+
+  .mc-card {
+    width: 100%;
+    max-width: 640px;
+    background: #1a1d27;
+    border: 1px solid #2e3145;
+    border-radius: 16px;
+    padding: 28px 28px 20px;
+  }
+
+  .mc-question {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #fff;
+    margin-bottom: 24px;
+  }
+
+  .mc-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mc-option {
+    padding: 13px 16px;
+    border-radius: 9px;
+    border: 1px solid #2e3145;
+    background: #0f1117;
+    color: #c5c9d6;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .mc-option:hover:not(.disabled) { border-color: #5b8df5; color: #fff; background: #1a2540; }
+  .mc-option.correct { background: #122b1f; border-color: #34c77a; color: #34c77a; }
+  .mc-option.incorrect { background: #2b1212; border-color: #e05555; color: #e05555; }
+  .mc-option.disabled { cursor: default; }
+  .mc-option.reveal-correct { border-color: #34c77a; color: #34c77a; }
+
+  .mc-feedback {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 16px;
+    min-height: 20px;
+    text-align: center;
+  }
+
+  .mc-feedback.correct-msg { color: #34c77a; }
+  .mc-feedback.incorrect-msg { color: #e05555; }
+
+  .mc-next-btn {
+    margin-top: 14px;
+    width: 100%;
+  }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* COMPLETE STATE */
+  .complete-card {
+    background: #1a1d27;
+    border: 1px solid #2e3145;
+    border-radius: 16px;
+    padding: 48px 32px;
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+  }
+
+  .complete-card h2 { font-size: 1.6rem; margin-bottom: 12px; color: #fff; }
+  .complete-card p { color: #8891a8; margin-bottom: 24px; }
+  .score-big { font-size: 3rem; font-weight: 800; color: #5b8df5; }
+
+  @media (max-width: 500px) {
+    .flip-card-wrap { height: 260px; }
+    .card-question { font-size: 1.05rem; }
+    .card-answer { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CSLB <span>Trade Exam</span> Flashcards</h1>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="flipModeBtn" onclick="setMode('flip')">Flip Cards</button>
+    <button class="mode-btn" id="mcModeBtn" onclick="setMode('mc')">Multiple Choice</button>
+  </div>
+</header>
+
+<div class="controls">
+  <select class="category-select" id="categorySelect" onchange="filterCategory()">
+    <option value="all">All Categories</option>
+    <option value="Rooms / Walls / Floors">Rooms / Walls / Floors</option>
+    <option value="Wall Framing">Wall Framing</option>
+    <option value="Roofing">Roofing</option>
+    <option value="Flashing / Waterproofing">Flashing / Waterproofing</option>
+    <option value="Concrete Finishing">Concrete Finishing</option>
+    <option value="Concrete Quality / Slump">Concrete Quality / Slump</option>
+    <option value="Foundations / Footings">Foundations / Footings</option>
+    <option value="Rebar / Reinforcement">Rebar / Reinforcement</option>
+    <option value="Formwork / Concrete Placement">Formwork / Concrete Placement</option>
+    <option value="Earthwork / Dig Alert">Earthwork / Dig Alert</option>
+    <option value="Utilities / Color Codes">Utilities / Color Codes</option>
+    <option value="Trench / Soil Safety">Trench / Soil Safety</option>
+    <option value="Site / Math">Site / Math</option>
+  </select>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-label" id="progressLabel">Card 1 of 72</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <button class="btn btn-ghost" onclick="shuffleCards()">🔀 Shuffle</button>
+  <button class="btn btn-ghost" onclick="resetDeck()">↺ Restart</button>
+</div>
+
+<!-- FLIP MODE -->
+<div class="card-area" id="flipArea">
+  <div class="flip-card-wrap" id="flipCard" onclick="flipCard()">
+    <div class="flip-card-inner" id="flipCardInner">
+      <div class="flip-card-front" id="cardFront">
+        <span class="card-category-tag" id="cardCategoryTag"></span>
+        <div class="card-label">Question</div>
+        <div class="card-question" id="cardQuestion"></div>
+        <span class="card-hint">Click to reveal answer</span>
+      </div>
+      <div class="flip-card-back" id="cardBack">
+        <div class="card-label">Answer</div>
+        <div class="card-answer" id="cardAnswer"></div>
+        <span class="card-hint">Click to flip back</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">←</button>
+    <span class="card-counter" id="cardCounter">1 / 72</span>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)">→</button>
+  </div>
+</div>
+
+<!-- MULTIPLE CHOICE MODE -->
+<div class="mc-area hidden" id="mcArea">
+  <div class="mc-card" id="mcCard">
+    <span class="card-category-tag" id="mcCategoryTag"></span>
+    <div class="mc-question" id="mcQuestion"></div>
+    <div class="mc-options" id="mcOptions"></div>
+    <div class="mc-feedback" id="mcFeedback"></div>
+    <button class="btn btn-primary mc-next-btn hidden" id="mcNextBtn" onclick="mcNext()">Next →</button>
+  </div>
+  <div style="font-size:0.8rem;color:#4a4f6a;margin-top:4px;">Score: <span id="mcScore">0</span> correct / <span id="mcTotal">0</span> answered</div>
+</div>
+
+<script>
+const ALL_CARDS = [
+  // ROOMS / WALLS / FLOORS
+  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions required for a habitable room?", a: "≥70 sq ft total AND ≥7 ft in any horizontal direction (area alone is not enough)" },
+  { cat: "Rooms / Walls / Floors", q: "What is the minimum total square footage for a one-room dwelling?", a: "120 sq ft" },
+  { cat: "Rooms / Walls / Floors", q: "What is the standard minimum ceiling height, and where is a lower height allowed?", a: "7 ft standard — 6'8\" allowed in bathrooms and hallways" },
+  { cat: "Rooms / Walls / Floors", q: "What is the minimum clear width required for a hallway?", a: "36\" clear (for egress and accessibility)" },
+  { cat: "Rooms / Walls / Floors", q: "What is the minimum required openable ventilation area for a room?", a: "1/150 of the floor area (natural airflow requirement)" },
+  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions for a crawl space access opening?", a: "18\" × 24\"" },
+  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions for an attic access opening?", a: "22\" × 30\"" },
+  { cat: "Rooms / Walls / Floors", q: "How must subflooring be oriented relative to the floor joists?", a: "Perpendicular to the joists (maximizes strength across the span)" },
+  { cat: "Rooms / Walls / Floors", q: "What expansion gap is required between subfloor panels?", a: "1/8\" (prevents buckling from expansion)" },
+  { cat: "Rooms / Walls / Floors", q: "What is the shear wall nailing schedule for edges vs. field?", a: "6\" OC at edges / 12\" OC in field" },
+  { cat: "Rooms / Walls / Floors", q: "What is the maximum allowable percentage and depth for overdriven nails in shear walls?", a: "Max 20% of nails AND no more than 1/8\" deep" },
+  { cat: "Rooms / Walls / Floors", q: "When must floor joists be pressure-treated?", a: "When they are less than 18\" from the ground" },
+  { cat: "Rooms / Walls / Floors", q: "When must girders be pressure-treated?", a: "When they are less than 12\" from the ground" },
+
+  // WALL FRAMING
+  { cat: "Wall Framing", q: "What is the standard stud spacing, and when is wider spacing allowed?", a: "16\" OC standard — 24\" OC only allowed in limited 1-story conditions" },
+  { cat: "Wall Framing", q: "What is the maximum stud spacing for a 2-story building with 2×4 studs?", a: "16\" OC maximum" },
+  { cat: "Wall Framing", q: "When must trimmer (jack) studs be doubled at an opening?", a: "When the opening is greater than 4 ft wide" },
+  { cat: "Wall Framing", q: "When must a header be doubled?", a: "When the span is greater than 8 ft" },
+  { cat: "Wall Framing", q: "What is the structural purpose of a double top plate?", a: "Ties walls together and distributes load across studs" },
+  { cat: "Wall Framing", q: "What is the purpose of fire blocking in wall and floor cavities?", a: "To stop vertical and horizontal flame spread inside cavities" },
+
+  // ROOFING
+  { cat: "Roofing", q: "What is the minimum roof slope for adequate drainage?", a: "1/4:12" },
+  { cat: "Roofing", q: "What roof slope range requires double underlayment, and why?", a: "2:12 to 4:12 — slow water movement creates backflow risk" },
+  { cat: "Roofing", q: "At what slope is standard shingle installation used?", a: "4:12 or greater (gravity seals shingles)" },
+  { cat: "Roofing", q: "What extra installation steps are required at slopes of 21:12 or steeper?", a: "6 nails per shingle AND hand sealing (gravity no longer seals shingles)" },
+  { cat: "Roofing", q: "Are wood shakes allowed in high fire zones?", a: "No — prohibited regardless of any treatment" },
+  { cat: "Roofing", q: "When does tile roofing require a structural engineer?", a: "When tile weight exceeds 6 psf (heavy dead load)" },
+  { cat: "Roofing", q: "What is a 'roofing square'?", a: "100 sq ft of actual roof surface (NOT plan-view area)" },
+  { cat: "Roofing", q: "What waste factor should be used when estimating roofing material for a complex roof?", a: "Up to 20% (10% for simple roofs)" },
+
+  // FLASHING / WATERPROOFING
+  { cat: "Flashing / Waterproofing", q: "At the eave, which goes on first — the drip edge or the underlayment?", a: "Drip edge first, then underlayment is installed over it (water flows down and off)" },
+  { cat: "Flashing / Waterproofing", q: "At the rake, which goes on first — the drip edge or the underlayment?", a: "Underlayment first, then drip edge over it (protects against wind-driven rain)" },
+  { cat: "Flashing / Waterproofing", q: "What width of underlayment is required in roof valleys in California?", a: "36\" (high water concentration zone)" },
+  { cat: "Flashing / Waterproofing", q: "At what chimney width is a cricket required?", a: "When the chimney is wider than 30\"" },
+  { cat: "Flashing / Waterproofing", q: "Why is step flashing combined with counter flashing at a chimney?", a: "Allows independent movement between the roof and chimney structure" },
+
+  // CONCRETE FINISHING
+  { cat: "Concrete Finishing", q: "What is the correct sequence of steps for finishing a concrete slab?", a: "Screed → Float → Edge → Joint → Trowel → Broom" },
+  { cat: "Concrete Finishing", q: "What is the rule for spacing concrete control joints?", a: "2–3 ft of spacing per inch of slab thickness" },
+  { cat: "Concrete Finishing", q: "How deep must concrete control joints be cut?", a: "1/4 of the slab thickness (creates a weak plane for controlled cracking)" },
+  { cat: "Concrete Finishing", q: "What are the control joint specs for a 4\" slab?", a: "8–12 ft spacing / 1\" joint depth" },
+  { cat: "Concrete Finishing", q: "When is a broom finish required on concrete?", a: "Exterior surfaces only (to prevent slip hazards)" },
+
+  // CONCRETE QUALITY / SLUMP
+  { cat: "Concrete Quality / Slump", q: "What does a 'true slump' result indicate about a concrete mix?", a: "Uniform drop — mix is acceptable" },
+  { cat: "Concrete Quality / Slump", q: "What does a 'shear slump' result indicate?", a: "Uneven collapse — retest required" },
+  { cat: "Concrete Quality / Slump", q: "What does a 'collapse slump' indicate, and what action is required?", a: "Too much water — reject the concrete (will be weak)" },
+  { cat: "Concrete Quality / Slump", q: "What percentage of its full strength does concrete reach at 7 days?", a: "~70% (full design strength reached at 28 days)" },
+
+  // FOUNDATIONS / FOOTINGS
+  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of clay vs. bedrock?", a: "Clay: 1,500 psf (weakest) — Bedrock: 12,000 psf (strongest)" },
+  { cat: "Foundations / Footings", q: "What is the minimum footing depth?", a: "12\" minimum (must be below frost line in stable soil)" },
+  { cat: "Foundations / Footings", q: "What two factors determine how wide a footing needs to be?", a: "The amount of load it carries and the bearing capacity of the soil" },
+  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of sand?", a: "2,000 psf" },
+  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of gravel?", a: "3,000 psf" },
+
+  // REBAR / REINFORCEMENT
+  { cat: "Rebar / Reinforcement", q: "What is the diameter of a #4 rebar?", a: "1/2\" (most common structural bar)" },
+  { cat: "Rebar / Reinforcement", q: "What is the standard rebar spacing for field vs. edge?", a: "18\" OC in the field / 15\" OC at edges (edges take more stress)" },
+  { cat: "Rebar / Reinforcement", q: "How is a lap splice length calculated, and what does a #4 bar require?", a: "30× bar diameter — #4 bar: 1/2\" × 30 = 15\" minimum lap" },
+
+  // FORMWORK / CONCRETE PLACEMENT
+  { cat: "Formwork / Concrete Placement", q: "What is the minimum design load for concrete formwork?", a: "100 psf (wet concrete weight)" },
+  { cat: "Formwork / Concrete Placement", q: "How much additional load must formwork account for when workers are present?", a: "+20 psf for workers; +10 psf for a manual buggy; +25 psf for a power buggy" },
+  { cat: "Formwork / Concrete Placement", q: "What is the maximum height from which concrete can be dropped without causing segregation?", a: "6 ft maximum" },
+
+  // EARTHWORK / DIG ALERT
+  { cat: "Earthwork / Dig Alert", q: "How many working days' notice is required before digging near utilities?", a: "2 working days (not calendar days)" },
+  { cat: "Earthwork / Dig Alert", q: "How long are utility markings valid before they must be refreshed?", a: "14 days maximum" },
+  { cat: "Earthwork / Dig Alert", q: "What is the first action if you strike a utility line while digging?", a: "Call 911 immediately (gas/electric hazard)" },
+  { cat: "Earthwork / Dig Alert", q: "Within how many hours must a utility strike be reported?", a: "48 hours" },
+
+  // UTILITIES / COLOR CODES
+  { cat: "Utilities / Color Codes", q: "What color marks water utility lines?", a: "Blue" },
+  { cat: "Utilities / Color Codes", q: "What color marks sewer lines?", a: "Green" },
+  { cat: "Utilities / Color Codes", q: "What color marks gas lines?", a: "Yellow" },
+  { cat: "Utilities / Color Codes", q: "What color marks electrical lines?", a: "Red" },
+  { cat: "Utilities / Color Codes", q: "What color marks communication/telecom lines?", a: "Orange" },
+  { cat: "Utilities / Color Codes", q: "What color marks a proposed excavation area?", a: "White" },
+  { cat: "Utilities / Color Codes", q: "What color marks reclaimed water lines?", a: "Purple" },
+  { cat: "Utilities / Color Codes", q: "What color marks survey markings?", a: "Pink" },
+
+  // TRENCH / SOIL SAFETY
+  { cat: "Trench / Soil Safety", q: "At what trench depth is a ladder required for egress?", a: "4 ft deep or more" },
+  { cat: "Trench / Soil Safety", q: "What is the maximum allowed travel distance to a ladder inside a trench?", a: "25 ft" },
+  { cat: "Trench / Soil Safety", q: "How far must a spoil pile be kept from the edge of a trench?", a: "At least 2 ft from the edge (prevents collapse)" },
+  { cat: "Trench / Soil Safety", q: "At what trench depth is an engineer required?", a: "20 ft or deeper" },
+  { cat: "Trench / Soil Safety", q: "Which soil type (A, B, or C) has the greatest collapse risk, and which is strongest?", a: "Type C = greatest collapse risk (weakest) — Type A = strongest" },
+
+  // SITE / MATH
+  { cat: "Site / Math", q: "What is the formula for calculating concrete volume in cubic yards?", a: "L × W × H ÷ 27 (converts cubic feet to cubic yards)" },
+  { cat: "Site / Math", q: "How many cubic feet are in one cubic yard?", a: "27 cubic feet" },
+  { cat: "Site / Math", q: "What is the minimum soil compaction requirement?", a: "90%" },
+  { cat: "Site / Math", q: "When ordering construction materials, should you round up or round down?", a: "Always round UP to ensure you have enough material" },
+];
+
+let deck = [...ALL_CARDS];
+let currentIndex = 0;
+let mode = 'flip';
+let isFlipped = false;
+
+// MC state
+let mcCorrect = 0;
+let mcAnswered = 0;
+let mcAnsweredThisCard = false;
+
+function filterCategory() {
+  const val = document.getElementById('categorySelect').value;
+  deck = val === 'all' ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.cat === val);
+  currentIndex = 0;
+  if (mode === 'flip') renderFlipCard();
+  else renderMCCard();
+}
+
+function shuffleCards() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  currentIndex = 0;
+  if (mode === 'flip') renderFlipCard();
+  else renderMCCard();
+}
+
+function resetDeck() {
+  filterCategory();
+  mcCorrect = 0;
+  mcAnswered = 0;
+  updateMCScore();
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('flipModeBtn').classList.toggle('active', m === 'flip');
+  document.getElementById('mcModeBtn').classList.toggle('active', m === 'mc');
+  document.getElementById('flipArea').classList.toggle('hidden', m !== 'flip');
+  document.getElementById('mcArea').classList.toggle('hidden', m !== 'mc');
+  currentIndex = 0;
+  if (m === 'flip') renderFlipCard();
+  else renderMCCard();
+}
+
+// ---- FLIP MODE ----
+function renderFlipCard() {
+  const card = deck[currentIndex];
+  if (!card) return;
+  isFlipped = false;
+  document.getElementById('flipCard').classList.remove('flipped');
+  document.getElementById('cardQuestion').textContent = card.q;
+  document.getElementById('cardAnswer').textContent = card.a;
+  document.getElementById('cardCategoryTag').textContent = card.cat;
+  document.getElementById('cardCounter').textContent = `${currentIndex + 1} / ${deck.length}`;
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').disabled = currentIndex === deck.length - 1;
+  updateProgress(currentIndex + 1, deck.length);
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flipCard').classList.toggle('flipped', isFlipped);
+}
+
+function navigate(dir) {
+  const newIdx = currentIndex + dir;
+  if (newIdx < 0 || newIdx >= deck.length) return;
+  currentIndex = newIdx;
+  renderFlipCard();
+}
+
+// ---- MULTIPLE CHOICE ----
+function getWrongAnswers(correctCard, count) {
+  const pool = deck.filter(c => c !== correctCard);
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count).map(c => c.a);
+}
+
+function renderMCCard() {
+  mcAnsweredThisCard = false;
+  const card = deck[currentIndex];
+  if (!card) return;
+
+  document.getElementById('mcQuestion').textContent = card.q;
+  document.getElementById('mcCategoryTag').textContent = card.cat;
+  document.getElementById('mcFeedback').textContent = '';
+  document.getElementById('mcFeedback').className = 'mc-feedback';
+  document.getElementById('mcNextBtn').classList.add('hidden');
+  updateProgress(currentIndex + 1, deck.length);
+
+  // Build options
+  const wrongs = getWrongAnswers(card, 3);
+  const options = [card.a, ...wrongs].sort(() => Math.random() - 0.5);
+  const container = document.getElementById('mcOptions');
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-option';
+    btn.textContent = opt;
+    btn.onclick = () => selectMCOption(btn, opt, card.a);
+    container.appendChild(btn);
+  });
+}
+
+function selectMCOption(btn, selected, correct) {
+  if (mcAnsweredThisCard) return;
+  mcAnsweredThisCard = true;
+  mcAnswered++;
+
+  const allBtns = document.querySelectorAll('.mc-option');
+  allBtns.forEach(b => {
+    b.classList.add('disabled');
+    if (b.textContent === correct) b.classList.add('reveal-correct');
+  });
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    btn.classList.remove('reveal-correct');
+    document.getElementById('mcFeedback').textContent = '✓ Correct!';
+    document.getElementById('mcFeedback').className = 'mc-feedback correct-msg';
+    mcCorrect++;
+  } else {
+    btn.classList.add('incorrect');
+    document.getElementById('mcFeedback').textContent = '✗ Not quite — the correct answer is highlighted.';
+    document.getElementById('mcFeedback').className = 'mc-feedback incorrect-msg';
+  }
+
+  updateMCScore();
+  if (currentIndex < deck.length - 1) {
+    document.getElementById('mcNextBtn').classList.remove('hidden');
+  }
+}
+
+function mcNext() {
+  currentIndex++;
+  if (currentIndex < deck.length) renderMCCard();
+}
+
+function updateMCScore() {
+  document.getElementById('mcScore').textContent = mcCorrect;
+  document.getElementById('mcTotal').textContent = mcAnswered;
+}
+
+function updateProgress(current, total) {
+  document.getElementById('progressLabel').textContent = `Card ${current} of ${total}`;
+  document.getElementById('progressFill').style.width = `${(current / total) * 100}%`;
+}
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (mode === 'flip') {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+    if (e.key === 'ArrowRight') navigate(1);
+    if (e.key === 'ArrowLeft') navigate(-1);
+  }
+});
+
+// Init
+renderFlipCard();
+</script>
+</body>
+</html>
