@@ -428,10 +428,11 @@
     <option value="Utilities / Color Codes">Utilities / Color Codes</option>
     <option value="Trench / Soil Safety">Trench / Soil Safety</option>
     <option value="Site / Math">Site / Math</option>
+    <option value="Additional Items">⭐ Additional Items (Exam Traps)</option>
   </select>
 
   <div class="progress-bar-wrap">
-    <div class="progress-label" id="progressLabel">Card 1 of 72</div>
+    <div class="progress-label" id="progressLabel">Card 1 of —</div>
     <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
   </div>
 
@@ -481,103 +482,148 @@
 <script>
 const ALL_CARDS = [
   // ROOMS / WALLS / FLOORS
-  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions required for a habitable room?", a: "≥70 sq ft total AND ≥7 ft in any horizontal direction (area alone is not enough)" },
-  { cat: "Rooms / Walls / Floors", q: "What is the minimum total square footage for a one-room dwelling?", a: "120 sq ft" },
-  { cat: "Rooms / Walls / Floors", q: "What is the standard minimum ceiling height, and where is a lower height allowed?", a: "7 ft standard — 6'8\" allowed in bathrooms and hallways" },
-  { cat: "Rooms / Walls / Floors", q: "What is the minimum clear width required for a hallway?", a: "36\" clear (for egress and accessibility)" },
-  { cat: "Rooms / Walls / Floors", q: "What is the minimum required openable ventilation area for a room?", a: "1/150 of the floor area (natural airflow requirement)" },
-  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions for a crawl space access opening?", a: "18\" × 24\"" },
-  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions for an attic access opening?", a: "22\" × 30\"" },
-  { cat: "Rooms / Walls / Floors", q: "How must subflooring be oriented relative to the floor joists?", a: "Perpendicular to the joists (maximizes strength across the span)" },
-  { cat: "Rooms / Walls / Floors", q: "What expansion gap is required between subfloor panels?", a: "1/8\" (prevents buckling from expansion)" },
-  { cat: "Rooms / Walls / Floors", q: "What is the shear wall nailing schedule for edges vs. field?", a: "6\" OC at edges / 12\" OC in field" },
-  { cat: "Rooms / Walls / Floors", q: "What is the maximum allowable percentage and depth for overdriven nails in shear walls?", a: "Max 20% of nails AND no more than 1/8\" deep" },
-  { cat: "Rooms / Walls / Floors", q: "When must floor joists be pressure-treated?", a: "When they are less than 18\" from the ground" },
-  { cat: "Rooms / Walls / Floors", q: "When must girders be pressure-treated?", a: "When they are less than 12\" from the ground" },
+  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions required for a habitable room?", a: "≥70 sq ft total AND ≥7 ft in any horizontal direction (area alone is not enough)", d: ["≥50 sq ft AND ≥7 ft in any direction", "≥70 sq ft — area alone is sufficient", "≥80 sq ft AND ≥8 ft in any direction"] },
+  { cat: "Rooms / Walls / Floors", q: "What is the minimum total square footage for a one-room dwelling?", a: "120 sq ft", d: ["70 sq ft", "100 sq ft", "150 sq ft"] },
+  { cat: "Rooms / Walls / Floors", q: "What is the standard minimum ceiling height, and where is a lower height allowed?", a: "7 ft standard — 6'8\" allowed in bathrooms and hallways", d: ["8 ft standard — 7 ft in baths/hallways", "7 ft everywhere with no exceptions", "6'8\" standard — 7 ft in living areas"] },
+  { cat: "Rooms / Walls / Floors", q: "What is the minimum clear width required for a hallway?", a: "36\" clear (for egress and accessibility)", d: ["24\" clear", "30\" clear", "48\" clear"] },
+  { cat: "Rooms / Walls / Floors", q: "What is the minimum required openable ventilation area for a room?", a: "1/150 of the floor area (natural airflow requirement)", d: ["1/100 of the floor area", "1/200 of the floor area", "1/300 of the floor area"] },
+  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions for a crawl space access opening?", a: "18\" × 24\"", d: ["22\" × 30\"", "16\" × 24\"", "18\" × 30\""] },
+  { cat: "Rooms / Walls / Floors", q: "What are the minimum dimensions for an attic access opening?", a: "22\" × 30\"", d: ["18\" × 24\"", "22\" × 36\"", "18\" × 30\""] },
+  { cat: "Rooms / Walls / Floors", q: "How must subflooring be oriented relative to the floor joists?", a: "Perpendicular to the joists (maximizes strength across the span)", d: ["Parallel to the joists", "At a 45° angle to the joists", "Orientation doesn't matter — only panel grade matters"] },
+  { cat: "Rooms / Walls / Floors", q: "What expansion gap is required between subfloor panels?", a: "1/8\" (prevents buckling from expansion)", d: ["1/4\"", "1/16\"", "No gap — panels are installed tight"] },
+  { cat: "Rooms / Walls / Floors", q: "What is the shear wall nailing schedule for edges vs. field?", a: "6\" OC at edges / 12\" OC in field", d: ["4\" OC edges / 8\" OC field", "8\" OC edges / 12\" OC field", "6\" OC everywhere — no distinction"] },
+  { cat: "Rooms / Walls / Floors", q: "What is the maximum allowable percentage and depth for overdriven nails in shear walls?", a: "Max 20% of nails AND no more than 1/8\" deep", d: ["Max 10% AND ≤1/4\" deep", "Max 20% AND ≤1/4\" deep", "Max 30% AND ≤1/8\" deep"] },
+  { cat: "Rooms / Walls / Floors", q: "When must floor joists be pressure-treated?", a: "When they are less than 18\" from the ground", d: ["Less than 12\" from ground", "Less than 24\" from ground", "Less than 6\" from ground"] },
+  { cat: "Rooms / Walls / Floors", q: "When must girders be pressure-treated?", a: "When they are less than 12\" from the ground", d: ["Less than 18\" from ground", "Less than 6\" from ground", "Less than 24\" from ground"] },
 
   // WALL FRAMING
-  { cat: "Wall Framing", q: "What is the standard stud spacing, and when is wider spacing allowed?", a: "16\" OC standard — 24\" OC only allowed in limited 1-story conditions" },
-  { cat: "Wall Framing", q: "What is the maximum stud spacing for a 2-story building with 2×4 studs?", a: "16\" OC maximum" },
-  { cat: "Wall Framing", q: "When must trimmer (jack) studs be doubled at an opening?", a: "When the opening is greater than 4 ft wide" },
-  { cat: "Wall Framing", q: "When must a header be doubled?", a: "When the span is greater than 8 ft" },
-  { cat: "Wall Framing", q: "What is the structural purpose of a double top plate?", a: "Ties walls together and distributes load across studs" },
-  { cat: "Wall Framing", q: "What is the purpose of fire blocking in wall and floor cavities?", a: "To stop vertical and horizontal flame spread inside cavities" },
+  { cat: "Wall Framing", q: "What is the standard stud spacing, and when is wider spacing allowed?", a: "16\" OC standard — 24\" OC only allowed in limited 1-story conditions", d: ["12\" OC typical — 16\" OC for 1-story only", "24\" OC typical — 16\" OC only for 2-story", "16\" OC always — 24\" OC is never allowed"] },
+  { cat: "Wall Framing", q: "What is the maximum stud spacing for a 2-story building with 2×4 studs?", a: "16\" OC maximum", d: ["12\" OC maximum", "24\" OC maximum", "20\" OC maximum"] },
+  { cat: "Wall Framing", q: "When must trimmer (jack) studs be doubled at an opening?", a: "When the opening is greater than 4 ft wide", d: ["When opening is greater than 6 ft", "When opening is greater than 3 ft", "Always — jack studs are always doubled"] },
+  { cat: "Wall Framing", q: "When must a header be doubled?", a: "When the span is greater than 8 ft", d: ["When span is greater than 4 ft", "When span is greater than 6 ft", "When span is greater than 10 ft"] },
+  { cat: "Wall Framing", q: "What is the structural purpose of a double top plate?", a: "Ties walls together and distributes load across studs", d: ["Adds shear resistance at the base of the wall", "Acts as a vapor barrier at the top of the wall", "Provides nailing surface for ceiling joists only"] },
+  { cat: "Wall Framing", q: "What is the purpose of fire blocking in wall and floor cavities?", a: "To stop vertical and horizontal flame spread inside cavities", d: ["Required only in exterior walls", "Provides structural support at mid-height of studs", "Required only when wall cavity exceeds 8 ft in height"] },
 
   // ROOFING
-  { cat: "Roofing", q: "What is the minimum roof slope for adequate drainage?", a: "1/4:12" },
-  { cat: "Roofing", q: "What roof slope range requires double underlayment, and why?", a: "2:12 to 4:12 — slow water movement creates backflow risk" },
-  { cat: "Roofing", q: "At what slope is standard shingle installation used?", a: "4:12 or greater (gravity seals shingles)" },
-  { cat: "Roofing", q: "What extra installation steps are required at slopes of 21:12 or steeper?", a: "6 nails per shingle AND hand sealing (gravity no longer seals shingles)" },
-  { cat: "Roofing", q: "Are wood shakes allowed in high fire zones?", a: "No — prohibited regardless of any treatment" },
-  { cat: "Roofing", q: "When does tile roofing require a structural engineer?", a: "When tile weight exceeds 6 psf (heavy dead load)" },
-  { cat: "Roofing", q: "What is a 'roofing square'?", a: "100 sq ft of actual roof surface (NOT plan-view area)" },
-  { cat: "Roofing", q: "What waste factor should be used when estimating roofing material for a complex roof?", a: "Up to 20% (10% for simple roofs)" },
+  { cat: "Roofing", q: "What is the minimum roof slope for adequate drainage?", a: "1/4:12", d: ["1:12", "1/8:12", "1/2:12"] },
+  { cat: "Roofing", q: "What roof slope range requires double underlayment, and why?", a: "2:12 to 4:12 — slow water movement creates backflow risk", d: ["1/4:12 to 2:12 — too flat for single layer", "4:12 to 8:12 — standard transition zone", "Any slope below 8:12 requires double underlayment"] },
+  { cat: "Roofing", q: "At what slope is standard shingle installation used?", a: "4:12 or greater (gravity seals shingles)", d: ["2:12 or greater", "6:12 or greater", "8:12 or greater"] },
+  { cat: "Roofing", q: "What extra installation steps are required at slopes of 21:12 or steeper?", a: "6 nails per shingle AND hand sealing (gravity no longer seals shingles)", d: ["4 nails per shingle and double underlayment", "8 nails per shingle — no hand sealing needed", "6 nails per shingle — hand sealing only required above 30:12"] },
+  { cat: "Roofing", q: "Are wood shakes allowed in high fire zones?", a: "No — prohibited regardless of any treatment", d: ["Yes, if pressure-treated with fire retardant", "Yes, if installed over fire-resistant underlayment", "Yes, if rated Class A with an approved coating"] },
+  { cat: "Roofing", q: "When does tile roofing require a structural engineer?", a: "When tile weight exceeds 6 psf (heavy dead load)", d: ["Greater than 4 psf", "Greater than 8 psf", "Greater than 10 psf"] },
+  { cat: "Roofing", q: "What is a 'roofing square'?", a: "100 sq ft of actual roof surface (NOT plan-view area)", d: ["10 sq ft of roof surface", "100 sq ft of plan-view (horizontal) area", "1,000 sq ft of roof surface"] },
+  { cat: "Roofing", q: "What waste factor should be used when estimating roofing material for a complex roof?", a: "Up to 20% (10% for simple roofs)", d: ["5% for all roofs", "10% for complex / 5% for simple", "25% for complex / 15% for simple"] },
 
   // FLASHING / WATERPROOFING
-  { cat: "Flashing / Waterproofing", q: "At the eave, which goes on first — the drip edge or the underlayment?", a: "Drip edge first, then underlayment is installed over it (water flows down and off)" },
-  { cat: "Flashing / Waterproofing", q: "At the rake, which goes on first — the drip edge or the underlayment?", a: "Underlayment first, then drip edge over it (protects against wind-driven rain)" },
-  { cat: "Flashing / Waterproofing", q: "What width of underlayment is required in roof valleys in California?", a: "36\" (high water concentration zone)" },
-  { cat: "Flashing / Waterproofing", q: "At what chimney width is a cricket required?", a: "When the chimney is wider than 30\"" },
-  { cat: "Flashing / Waterproofing", q: "Why is step flashing combined with counter flashing at a chimney?", a: "Allows independent movement between the roof and chimney structure" },
+  { cat: "Flashing / Waterproofing", q: "At the eave, which goes on first — the drip edge or the underlayment?", a: "Drip edge first, then underlayment is installed over it (water flows down and off)", d: ["Underlayment first, then drip edge over it", "Both installed at the same time, overlapping at center", "Drip edge only — no underlayment needed at the eave"] },
+  { cat: "Flashing / Waterproofing", q: "At the rake, which goes on first — the drip edge or the underlayment?", a: "Underlayment first, then drip edge over it (protects against wind-driven rain)", d: ["Drip edge first, then underlayment over it", "No underlayment at rakes — drip edge only", "Drip edge and underlayment are installed together at the rake"] },
+  { cat: "Flashing / Waterproofing", q: "What width of underlayment is required in roof valleys in California?", a: "36\" (high water concentration zone)", d: ["18\"", "24\"", "30\""] },
+  { cat: "Flashing / Waterproofing", q: "At what chimney width is a cricket required?", a: "When the chimney is wider than 30\"", d: ["Wider than 24\"", "Wider than 36\"", "Wider than 18\""] },
+  { cat: "Flashing / Waterproofing", q: "Why is step flashing combined with counter flashing at a chimney?", a: "Allows independent movement between the roof and chimney structure", d: ["Creates a fully waterproof bond between roof and chimney", "Eliminates the need for caulking at the chimney entirely", "Required only on chimneys wider than 30\""] },
 
   // CONCRETE FINISHING
-  { cat: "Concrete Finishing", q: "What is the correct sequence of steps for finishing a concrete slab?", a: "Screed → Float → Edge → Joint → Trowel → Broom" },
-  { cat: "Concrete Finishing", q: "What is the rule for spacing concrete control joints?", a: "2–3 ft of spacing per inch of slab thickness" },
-  { cat: "Concrete Finishing", q: "How deep must concrete control joints be cut?", a: "1/4 of the slab thickness (creates a weak plane for controlled cracking)" },
-  { cat: "Concrete Finishing", q: "What are the control joint specs for a 4\" slab?", a: "8–12 ft spacing / 1\" joint depth" },
-  { cat: "Concrete Finishing", q: "When is a broom finish required on concrete?", a: "Exterior surfaces only (to prevent slip hazards)" },
+  { cat: "Concrete Finishing", q: "What is the correct sequence of steps for finishing a concrete slab?", a: "Screed → Float → Edge → Joint → Trowel → Broom", d: ["Screed → Edge → Float → Trowel → Joint → Broom", "Float → Screed → Edge → Joint → Broom → Trowel", "Screed → Float → Trowel → Edge → Joint → Broom"] },
+  { cat: "Concrete Finishing", q: "What is the rule for spacing concrete control joints?", a: "2–3 ft of spacing per inch of slab thickness", d: ["1–2 ft per inch of thickness", "4–6 ft per inch of thickness", "Joints at 10 ft OC regardless of thickness"] },
+  { cat: "Concrete Finishing", q: "How deep must concrete control joints be cut?", a: "1/4 of the slab thickness (creates a weak plane for controlled cracking)", d: ["1/3 of the slab thickness", "1/2 of the slab thickness", "1/8 of the slab thickness"] },
+  { cat: "Concrete Finishing", q: "What are the control joint specs for a 4\" slab?", a: "8–12 ft spacing / 1\" joint depth", d: ["4–8 ft spacing / 1\" depth", "8–12 ft spacing / 2\" depth", "12–16 ft spacing / 1\" depth"] },
+  { cat: "Concrete Finishing", q: "When is a broom finish required on concrete?", a: "Exterior surfaces only (to prevent slip hazards)", d: ["Interior and exterior surfaces", "Interior only — exterior uses a trowel finish", "Only on slopes greater than 1%"] },
 
   // CONCRETE QUALITY / SLUMP
-  { cat: "Concrete Quality / Slump", q: "What does a 'true slump' result indicate about a concrete mix?", a: "Uniform drop — mix is acceptable" },
-  { cat: "Concrete Quality / Slump", q: "What does a 'shear slump' result indicate?", a: "Uneven collapse — retest required" },
-  { cat: "Concrete Quality / Slump", q: "What does a 'collapse slump' indicate, and what action is required?", a: "Too much water — reject the concrete (will be weak)" },
-  { cat: "Concrete Quality / Slump", q: "What percentage of its full strength does concrete reach at 7 days?", a: "~70% (full design strength reached at 28 days)" },
+  { cat: "Concrete Quality / Slump", q: "What does a 'true slump' result indicate about a concrete mix?", a: "Uniform drop — mix is acceptable", d: ["Uneven collapse — retest required", "Zero drop — mix is too stiff", "Uniform drop — too wet, reject the load"] },
+  { cat: "Concrete Quality / Slump", q: "What does a 'shear slump' result indicate?", a: "Uneven collapse — retest required", d: ["Uniform drop — acceptable mix", "Total collapse — reject immediately", "Slight lean — acceptable with admixture adjustment"] },
+  { cat: "Concrete Quality / Slump", q: "What does a 'collapse slump' indicate, and what action is required?", a: "Too much water — reject the concrete (will be weak)", d: ["Uniform drop — acceptable", "Too stiff — add water before placing", "Retest once; accept if result is consistent"] },
+  { cat: "Concrete Quality / Slump", q: "What percentage of its full strength does concrete reach at 7 days?", a: "~70% (full design strength reached at 28 days)", d: ["~50%", "~85%", "~95%"] },
 
   // FOUNDATIONS / FOOTINGS
-  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of clay vs. bedrock?", a: "Clay: 1,500 psf (weakest) — Bedrock: 12,000 psf (strongest)" },
-  { cat: "Foundations / Footings", q: "What is the minimum footing depth?", a: "12\" minimum (must be below frost line in stable soil)" },
-  { cat: "Foundations / Footings", q: "What two factors determine how wide a footing needs to be?", a: "The amount of load it carries and the bearing capacity of the soil" },
-  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of sand?", a: "2,000 psf" },
-  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of gravel?", a: "3,000 psf" },
+  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of clay vs. bedrock?", a: "Clay: 1,500 psf (weakest) — Bedrock: 12,000 psf (strongest)", d: ["Clay: 500 psf — Bedrock: 8,000 psf", "Clay: 2,000 psf — Bedrock: 6,000 psf", "Clay: 1,500 psf — Bedrock: 6,000 psf"] },
+  { cat: "Foundations / Footings", q: "What is the minimum footing depth?", a: "12\" minimum (must be below frost line in stable soil)", d: ["6\" minimum", "18\" minimum", "24\" minimum"] },
+  { cat: "Foundations / Footings", q: "What two factors determine how wide a footing needs to be?", a: "The amount of load it carries and the bearing capacity of the soil", d: ["Wall height and lumber species only", "Frost depth and moisture content only", "Wall thickness and stud spacing only"] },
+  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of sand?", a: "2,000 psf", d: ["1,000 psf", "1,500 psf", "3,000 psf"] },
+  { cat: "Foundations / Footings", q: "What is the soil bearing capacity of gravel?", a: "3,000 psf", d: ["2,000 psf", "4,000 psf", "5,000 psf"] },
 
   // REBAR / REINFORCEMENT
-  { cat: "Rebar / Reinforcement", q: "What is the diameter of a #4 rebar?", a: "1/2\" (most common structural bar)" },
-  { cat: "Rebar / Reinforcement", q: "What is the standard rebar spacing for field vs. edge?", a: "18\" OC in the field / 15\" OC at edges (edges take more stress)" },
-  { cat: "Rebar / Reinforcement", q: "How is a lap splice length calculated, and what does a #4 bar require?", a: "30× bar diameter — #4 bar: 1/2\" × 30 = 15\" minimum lap" },
+  { cat: "Rebar / Reinforcement", q: "What is the diameter of a #4 rebar?", a: "1/2\" (most common structural bar)", d: ["3/8\"", "5/8\"", "3/4\""] },
+  { cat: "Rebar / Reinforcement", q: "What is the standard rebar spacing for field vs. edge?", a: "18\" OC in the field / 15\" OC at edges (edges take more stress)", d: ["15\" field / 18\" edge", "12\" field / 18\" edge", "18\" field / 12\" edge"] },
+  { cat: "Rebar / Reinforcement", q: "How is a lap splice length calculated, and what does a #4 bar require?", a: "30× bar diameter — #4 bar: 1/2\" × 30 = 15\" minimum lap", d: ["20× bar diameter — #4 = 10\" lap", "40× bar diameter — #4 = 20\" lap", "24× bar diameter — #4 = 12\" lap"] },
 
   // FORMWORK / CONCRETE PLACEMENT
-  { cat: "Formwork / Concrete Placement", q: "What is the minimum design load for concrete formwork?", a: "100 psf (wet concrete weight)" },
-  { cat: "Formwork / Concrete Placement", q: "How much additional load must formwork account for when workers are present?", a: "+20 psf for workers; +10 psf for a manual buggy; +25 psf for a power buggy" },
-  { cat: "Formwork / Concrete Placement", q: "What is the maximum height from which concrete can be dropped without causing segregation?", a: "6 ft maximum" },
+  { cat: "Formwork / Concrete Placement", q: "What is the minimum design load for concrete formwork?", a: "100 psf (wet concrete weight)", d: ["75 psf", "150 psf", "200 psf"] },
+  { cat: "Formwork / Concrete Placement", q: "How much additional load must formwork account for when workers are present?", a: "+20 psf for workers; +10 psf for a manual buggy; +25 psf for a power buggy", d: ["+10 psf workers / +20 psf manual buggy / +25 psf power buggy", "+30 psf workers / +10 psf manual buggy / +20 psf power buggy", "+20 psf workers / +25 psf manual buggy / +10 psf power buggy"] },
+  { cat: "Formwork / Concrete Placement", q: "What is the maximum height from which concrete can be dropped without causing segregation?", a: "6 ft maximum", d: ["3 ft maximum", "8 ft maximum", "10 ft maximum"] },
 
   // EARTHWORK / DIG ALERT
-  { cat: "Earthwork / Dig Alert", q: "How many working days' notice is required before digging near utilities?", a: "2 working days (not calendar days)" },
-  { cat: "Earthwork / Dig Alert", q: "How long are utility markings valid before they must be refreshed?", a: "14 days maximum" },
-  { cat: "Earthwork / Dig Alert", q: "What is the first action if you strike a utility line while digging?", a: "Call 911 immediately (gas/electric hazard)" },
-  { cat: "Earthwork / Dig Alert", q: "Within how many hours must a utility strike be reported?", a: "48 hours" },
+  { cat: "Earthwork / Dig Alert", q: "How many working days' notice is required before digging near utilities?", a: "2 working days (not calendar days)", d: ["1 working day", "3 working days", "5 working days"] },
+  { cat: "Earthwork / Dig Alert", q: "How long are utility markings valid before they must be refreshed?", a: "14 days maximum", d: ["7 days", "21 days", "30 days"] },
+  { cat: "Earthwork / Dig Alert", q: "What is the first action if you strike a utility line while digging?", a: "Call 911 immediately (gas/electric hazard)", d: ["Call the utility company first", "Call 811 to report the strike", "Back away and notify your supervisor"] },
+  { cat: "Earthwork / Dig Alert", q: "Within how many hours must a utility strike be reported?", a: "48 hours", d: ["24 hours", "72 hours", "7 days"] },
 
   // UTILITIES / COLOR CODES
-  { cat: "Utilities / Color Codes", q: "What color marks water utility lines?", a: "Blue" },
-  { cat: "Utilities / Color Codes", q: "What color marks sewer lines?", a: "Green" },
-  { cat: "Utilities / Color Codes", q: "What color marks gas lines?", a: "Yellow" },
-  { cat: "Utilities / Color Codes", q: "What color marks electrical lines?", a: "Red" },
-  { cat: "Utilities / Color Codes", q: "What color marks communication/telecom lines?", a: "Orange" },
-  { cat: "Utilities / Color Codes", q: "What color marks a proposed excavation area?", a: "White" },
-  { cat: "Utilities / Color Codes", q: "What color marks reclaimed water lines?", a: "Purple" },
-  { cat: "Utilities / Color Codes", q: "What color marks survey markings?", a: "Pink" },
+  { cat: "Utilities / Color Codes", q: "What color marks water utility lines?", a: "Blue", d: ["Green", "Purple", "White"] },
+  { cat: "Utilities / Color Codes", q: "What color marks sewer lines?", a: "Green", d: ["Blue", "Brown", "Orange"] },
+  { cat: "Utilities / Color Codes", q: "What color marks gas lines?", a: "Yellow", d: ["Orange", "Red", "White"] },
+  { cat: "Utilities / Color Codes", q: "What color marks electrical lines?", a: "Red", d: ["Orange", "Yellow", "Black"] },
+  { cat: "Utilities / Color Codes", q: "What color marks communication/telecom lines?", a: "Orange", d: ["Yellow", "Red", "White"] },
+  { cat: "Utilities / Color Codes", q: "What color marks a proposed excavation area?", a: "White", d: ["Pink", "Gray", "Blue"] },
+  { cat: "Utilities / Color Codes", q: "What color marks reclaimed water lines?", a: "Purple", d: ["Blue", "Green", "Pink"] },
+  { cat: "Utilities / Color Codes", q: "What color marks survey markings?", a: "Pink", d: ["White", "Orange", "Gray"] },
 
   // TRENCH / SOIL SAFETY
-  { cat: "Trench / Soil Safety", q: "At what trench depth is a ladder required for egress?", a: "4 ft deep or more" },
-  { cat: "Trench / Soil Safety", q: "What is the maximum allowed travel distance to a ladder inside a trench?", a: "25 ft" },
-  { cat: "Trench / Soil Safety", q: "How far must a spoil pile be kept from the edge of a trench?", a: "At least 2 ft from the edge (prevents collapse)" },
-  { cat: "Trench / Soil Safety", q: "At what trench depth is an engineer required?", a: "20 ft or deeper" },
-  { cat: "Trench / Soil Safety", q: "Which soil type (A, B, or C) has the greatest collapse risk, and which is strongest?", a: "Type C = greatest collapse risk (weakest) — Type A = strongest" },
+  { cat: "Trench / Soil Safety", q: "At what trench depth is a ladder required for egress?", a: "4 ft deep or more", d: ["2 ft deep", "5 ft deep", "6 ft deep"] },
+  { cat: "Trench / Soil Safety", q: "What is the maximum allowed travel distance to a ladder inside a trench?", a: "25 ft", d: ["10 ft", "15 ft", "50 ft"] },
+  { cat: "Trench / Soil Safety", q: "How far must a spoil pile be kept from the edge of a trench?", a: "At least 2 ft from the edge (prevents collapse)", d: ["At least 1 ft from the edge", "At least 3 ft from the edge", "At least 5 ft from the edge"] },
+  { cat: "Trench / Soil Safety", q: "At what trench depth is an engineer required?", a: "20 ft or deeper", d: ["10 ft or deeper", "15 ft or deeper", "25 ft or deeper"] },
+  { cat: "Trench / Soil Safety", q: "Which soil type (A, B, or C) has the greatest collapse risk, and which is strongest?", a: "Type C = greatest collapse risk (weakest) — Type A = strongest", d: ["Type A = weakest / Type C = strongest", "Type B = weakest / Type A = strongest", "Type C = weakest / Type B = strongest"] },
 
   // SITE / MATH
-  { cat: "Site / Math", q: "What is the formula for calculating concrete volume in cubic yards?", a: "L × W × H ÷ 27 (converts cubic feet to cubic yards)" },
-  { cat: "Site / Math", q: "How many cubic feet are in one cubic yard?", a: "27 cubic feet" },
-  { cat: "Site / Math", q: "What is the minimum soil compaction requirement?", a: "90%" },
-  { cat: "Site / Math", q: "When ordering construction materials, should you round up or round down?", a: "Always round UP to ensure you have enough material" },
+  { cat: "Site / Math", q: "What is the formula for calculating concrete volume in cubic yards?", a: "L × W × H ÷ 27 (converts cubic feet to cubic yards)", d: ["L × W × H ÷ 9", "L × W × H × 27", "L + W + H ÷ 27"] },
+  { cat: "Site / Math", q: "How many cubic feet are in one cubic yard?", a: "27 cubic feet", d: ["9 cubic feet", "36 cubic feet", "12 cubic feet"] },
+  { cat: "Site / Math", q: "What is the minimum soil compaction requirement?", a: "90%", d: ["80%", "85%", "95%"] },
+  { cat: "Site / Math", q: "When ordering construction materials, should you round up or round down?", a: "Always round UP to ensure you have enough material", d: ["Round down to avoid waste", "Round to the nearest whole number", "Add 5% then round down"] },
+
+  // ── ADDITIONAL ITEMS ─────────────────────────────────────────────
+  // CONTRACTS & LICENSING
+  { cat: "Additional Items", q: "A contractor's license is required for any work exceeding what threshold?", a: "$500 in combined labor and materials", d: ["$1,000 in labor and materials", "$2,500 in combined costs", "$500 in materials only — labor is excluded"] },
+  { cat: "Additional Items", q: "What is the maximum allowed down payment on a home improvement contract?", a: "10% of the contract price OR $1,000 — whichever is LESS", d: ["10% of the contract price with no dollar cap", "$1,000 regardless of contract amount", "25% OR $2,500, whichever is less"] },
+  { cat: "Additional Items", q: "What must every home improvement contract include that many contractors forget?", a: "Approximate start date AND estimated completion date", d: ["Only the start date — completion date is optional", "Only the total price — dates are not required", "Neither date — only scope of work is required"] },
+  { cat: "Additional Items", q: "A homeowner who signed a contract at their door has how long to cancel?", a: "3 business days (right of rescission for home-solicited contracts)", d: ["24 hours", "5 business days", "7 calendar days"] },
+  { cat: "Additional Items", q: "If a contractor works without a license and is paid, what can the homeowner do?", a: "Demand return of ALL compensation paid — even if the work was done correctly", d: ["Demand return of profit only", "Demand 50% of amounts paid back", "Only recover damages if the work was defective"] },
+  { cat: "Additional Items", q: "A contractor's license lapses and they continue taking jobs. This is:", a: "A misdemeanor", d: ["A civil violation only — no criminal penalty", "A felony on the first offense", "Only a CSLB administrative violation with no court exposure"] },
+  { cat: "Additional Items", q: "How many years of journeyman-level experience are required to qualify for a CSLB license?", a: "4 years within the last 10 years (a combination of education and experience may also qualify)", d: ["2 years at any level within the last 5 years", "5 years within the last 7 years", "3 years within the last 5 years"] },
+  { cat: "Additional Items", q: "A Responsible Managing Officer (RMO) must have what relationship to the licensed company?", a: "At least 20% ownership OR be a bona fide employee of the company", d: ["At least 51% ownership — no employee option", "Only a bona fide employee — ownership is not sufficient", "Any ownership stake, regardless of percentage"] },
+  { cat: "Additional Items", q: "A contractor must notify CSLB of a change of address within how many days?", a: "90 days", d: ["30 days", "60 days", "14 days"] },
+  { cat: "Additional Items", q: "Abandonment of a construction project is legally defined as leaving the job without cause for more than:", a: "30 consecutive days", d: ["7 days", "14 days", "60 days"] },
+  { cat: "Additional Items", q: "Workers' compensation insurance is required when:", a: "You have any employees — even just one", d: ["You have 3 or more employees", "You have 5 or more employees", "Your annual payroll exceeds $10,000"] },
+  { cat: "Additional Items", q: "Advertising as a contractor without a valid license is:", a: "A misdemeanor — even if no work is performed", d: ["Legal as long as no contract is signed", "Only illegal if the ad includes a price quote", "A civil infraction only — no criminal exposure"] },
+
+  // LIENS & NOTICES
+  { cat: "Additional Items", q: "A subcontractor or material supplier must serve a Preliminary 20-Day Notice within how many days of first furnishing labor or materials?", a: "20 days of first furnishing (late service is allowed but only protects work done 20 days before service)", d: ["10 days of first furnishing", "30 days of first furnishing", "45 days of first furnishing"] },
+  { cat: "Additional Items", q: "A mechanic's lien must be filed within how many days of project completion (when no Notice of Completion is recorded)?", a: "90 days after completion or cessation of work", d: ["30 days", "60 days", "120 days"] },
+  { cat: "Additional Items", q: "After a Notice of Completion is recorded, a subcontractor has how many days to file a mechanic's lien?", a: "30 days", d: ["10 days", "20 days", "60 days"] },
+  { cat: "Additional Items", q: "After a Notice of Completion is recorded, the prime (general) contractor has how many days to file a mechanic's lien?", a: "60 days", d: ["30 days", "90 days", "45 days"] },
+  { cat: "Additional Items", q: "A Notice of Completion must be recorded by the owner within how many days of actual completion?", a: "15 days of actual completion", d: ["10 days", "30 days", "45 days"] },
+  { cat: "Additional Items", q: "If no Notice of Completion is recorded, how many days does a prime contractor have to file a mechanic's lien?", a: "90 days after completion or cessation of work", d: ["60 days", "30 days", "120 days"] },
+  { cat: "Additional Items", q: "A Stop Payment Notice on a private work must be filed before or within how long after a Notice of Completion is recorded?", a: "Before or within 30 days after Notice of Completion is recorded", d: ["Within 10 days", "Within 60 days", "Within 90 days"] },
+
+  // OSHA / SITE SAFETY
+  { cat: "Additional Items", q: "In construction, fall protection is required at or above what height?", a: "6 ft above a lower level", d: ["4 ft", "8 ft", "10 ft"] },
+  { cat: "Additional Items", q: "Scaffold planks must extend beyond their end supports by at least how much (and no more than)?", a: "At least 6\" and no more than 18\" (unless secured)", d: ["At least 3\" and no more than 12\"", "At least 12\" and no more than 24\"", "No minimum — any overhang is acceptable if nailed"] },
+  { cat: "Additional Items", q: "On a construction site, a portable fire extinguisher must be located within how many feet of combustible materials?", a: "75 ft", d: ["50 ft", "100 ft", "25 ft"] },
+  { cat: "Additional Items", q: "GFCI protection is required for all 120V outlets within how many feet of a water source?", a: "6 ft (also required in bathrooms, garages, outdoors, and crawl spaces)", d: ["3 ft", "4 ft", "10 ft"] },
+  { cat: "Additional Items", q: "A permit-required confined space is one that has what primary characteristic?", a: "A hazardous or potentially hazardous atmosphere, or engulfment/entrapment risk", d: ["Any space smaller than 4 ft in diameter", "Any space requiring a worker to crawl to enter", "Any space with only one entrance or exit"] },
+  { cat: "Additional Items", q: "Lockout/tagout procedures are required before doing what?", a: "Working on or near energized equipment or machinery", d: ["Working in any confined space", "Working at heights above 6 ft", "Working with any power tool rated above 20 amps"] },
+  { cat: "Additional Items", q: "When is a safety data sheet (SDS) required to be on a job site?", a: "Whenever hazardous chemicals are present (must be accessible to workers)", d: ["Only when more than 5 gallons of any chemical is stored", "Only for flammable liquids — not required for solvents", "Only when OSHA is conducting an inspection"] },
+
+  // BUILDING CODE TRAPS
+  { cat: "Additional Items", q: "Smoke alarms are required in which locations in a residential dwelling?", a: "Inside every bedroom, outside each sleeping area, and on each level of the home", d: ["Only outside sleeping areas — not inside bedrooms", "Only on the ground floor and in the kitchen", "Only in hallways — bedrooms are optional"] },
+  { cat: "Additional Items", q: "What is the minimum egress window opening area required (above ground floor)?", a: "5.7 sq ft net clear opening (5.0 sq ft at ground floor)", d: ["4.0 sq ft net clear opening", "6.0 sq ft net clear opening", "5.7 sq ft on all floors including ground"] },
+  { cat: "Additional Items", q: "What are the maximum rise and minimum run for residential stairs in California?", a: "Max 7-3/4\" rise / Min 10\" run", d: ["Max 8\" rise / Min 9\" run", "Max 7\" rise / Min 11\" run", "Max 8-1/4\" rise / Min 8\" run"] },
+  { cat: "Additional Items", q: "Residential guardrails are required when a surface is more than how far above the floor below?", a: "30\" above the adjacent floor or grade", d: ["18\"", "24\"", "36\""] },
+  { cat: "Additional Items", q: "What is the minimum required height of a guardrail in a residential setting?", a: "36\" (42\" required in commercial occupancies)", d: ["30\" residential / 36\" commercial", "42\" everywhere regardless of occupancy", "30\" everywhere — commercial is no different"] },
+  { cat: "Additional Items", q: "Water heater seismic strapping must be placed at what locations on the unit?", a: "Upper 1/3 AND lower 1/3 of the water heater (two-strap system)", d: ["Only at the top — one strap is sufficient", "At the midpoint of the unit only", "Upper 1/4 AND lower 1/4"] },
+  { cat: "Additional Items", q: "What is the maximum spacing allowed between cleanouts in a horizontal drain line?", a: "Every 100 ft", d: ["Every 50 ft", "Every 75 ft", "Every 150 ft"] },
+  { cat: "Additional Items", q: "An arc-fault circuit interrupter (AFCI) is required in which rooms?", a: "All bedrooms (and most living areas in newer code)", d: ["Kitchens and bathrooms only", "Garages and outdoor outlets only", "Only in areas with known arc hazards — not required by default"] },
+  { cat: "Additional Items", q: "What wire gauge is required for a 20-amp branch circuit?", a: "12 AWG (minimum)", d: ["14 AWG", "10 AWG", "16 AWG"] },
+  { cat: "Additional Items", q: "What wire gauge is the minimum for a standard 15-amp branch circuit?", a: "14 AWG", d: ["12 AWG", "16 AWG", "10 AWG"] },
 ];
 
 let deck = [...ALL_CARDS];
@@ -706,10 +752,14 @@ function navigate(dir) {
 }
 
 // ---- MULTIPLE CHOICE ----
-function getWrongAnswers(correctCard, count) {
-  const pool = deck.filter(c => c !== correctCard);
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count).map(c => c.a);
+function getWrongAnswers(card) {
+  // Prefer pre-written distractors (same topic, plausibly wrong)
+  if (card.d && card.d.length >= 3) {
+    return [...card.d].sort(() => Math.random() - 0.5).slice(0, 3);
+  }
+  // Fallback: random answers from the deck pool
+  const pool = deck.filter(c => c !== card);
+  return [...pool].sort(() => Math.random() - 0.5).slice(0, 3).map(c => c.a);
 }
 
 function renderMCCard() {
@@ -725,7 +775,7 @@ function renderMCCard() {
   updateProgress(currentIndex + 1, deck.length);
 
   // Build options
-  const wrongs = getWrongAnswers(card, 3);
+  const wrongs = getWrongAnswers(card);
   const options = [card.a, ...wrongs].sort(() => Math.random() - 0.5);
   const container = document.getElementById('mcOptions');
   container.innerHTML = '';
